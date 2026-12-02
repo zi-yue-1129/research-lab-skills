@@ -15,7 +15,7 @@ RESOLVER_SKILLS=("resource-resolver" "agent-state" "research-profile")
 # Lab skills (experiment journal + presentations + mode routing)
 LAB_SKILLS=("research-log" "report-slides" "lecture-slides" "research-mode")
 # Academic Research Skills (deep research, paper writing, review, pipeline)
-ARS_SKILLS=("research-project-init" "deep-research" "academic-paper" "academic-paper-reviewer" "academic-pipeline" "writing-voice")
+ARS_SKILLS=("research-project-init" "deep-research" "academic-paper" "academic-paper-reviewer" "academic-pipeline" "writing-voice" "natural-prose")
 # Skills renamed or replaced in earlier releases. Installing removes a stale
 # copy so its old triggers cannot shadow the replacement.
 RETIRED_SKILLS=("advisor-writing-style")

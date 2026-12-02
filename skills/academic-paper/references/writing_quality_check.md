@@ -8,6 +8,14 @@ A set of writing quality rules extracted from common patterns in AI-generated te
 
 Reference this checklist during the self-review step of drafting (draft_writer_agent Step 2.7, report_compiler_agent final check).
 
+**Scripted sweep.** The `natural-prose` skill runs this check mechanically and goes further: claim-to-evidence verbs, significance wording without a test, citation dumps, filler-connective chains, list-heavy structure, and language packs (`en`, `zh`). Where the skill is installed, run it on the assembled draft, and always run its facts gate after a style pass:
+
+```bash
+NP_DIR="$(dirname "$(find ~/.claude -path "*/natural-prose/SKILL.md" | head -1)")"
+python3 "$NP_DIR/scripts/prose_audit.py" draft.md                      # audit
+python3 "$NP_DIR/scripts/prose_audit.py" --compare before.md after.md  # no number or citation changed
+```
+
 ---
 
 ## A. High-Frequency Term Warnings

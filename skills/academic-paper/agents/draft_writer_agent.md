@@ -73,6 +73,7 @@ Combine all sections into a coherent document with:
   - Verify sentence length variation (burstiness) — flag 5+ consecutive same-length sentences
   - Vary paragraph length by function — short paragraphs mark emphasis, longer ones carry argument
   - Check binary contrast usage (≤2 per paper)
+  - If the `natural-prose` skill is installed, run its `prose_audit.py` on the assembled draft for the line-by-line version of this sweep, and its `--compare` facts gate after any style edits
   - Fix all violations before handoff to citation_compliance_agent
 
 ## Writing Style Guidelines

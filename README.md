@@ -124,6 +124,7 @@ This repository's own contribution — independently developed here, not part of
 - `research-log`, `report-slides`, `lecture-slides`, `research-mode` — the daily research journal, progress-slide generation, editable teaching decks with selectable course-style presets, and session-mode routing
 - `research-project-init`, `agent-state`, `resource-resolver` — project scoping and the persistent state layer that keeps Projects, Questions, Sources, and Evidence connected across sessions
 - `research-profile` — named, selectable profiles that hold every convention belonging to one way of working (writing voice, language, field, venue, slide style), so the skill cores stay general
+- `natural-prose` — audits and revises prose that reads as machine-written (stock phrases, inflated claims, uniform rhythm, list-heavy structure), with English and Chinese pattern packs and a facts gate that fails if any number or citation changed
 - `writing-voice` — applies a prescriptive writing voice from the active profile, and derives new voices from someone's real manuscript edits (scripts that align a returned `.docx` against its sources)
 - The integration and packaging layer that installs both toolsets together and lets research state flow from the daily layer into the upstream pipeline
 
@@ -230,6 +231,7 @@ Academic skills: `/ars-plan`, `/ars-full`, `/ars-lit-review`, `/ars-review`, and
 | `academic-paper-reviewer` *(upstream ARS)* | `/ars-review`, `/ars-re-review` | Multi-perspective peer review (EIC + 3 reviewers + DA) |
 | `academic-pipeline` *(upstream ARS)* | `/ars-pipeline` | Full 10-stage pipeline orchestrator |
 | `writing-voice` | *(trigger phrase, no command)* | Draft/revise in the active profile's voice; calibrate a new voice from real manuscript edits |
+| `natural-prose` | *(trigger phrase, no command)* | Audit and fix prose that "sounds like AI" (`en` / `zh` packs); facts gate keeps every number and citation |
 
 ---
 

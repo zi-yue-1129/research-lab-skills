@@ -9,6 +9,7 @@ metadata:
   task_type: open-ended
   related_skills:
     - writing-voice
+    - natural-prose
     - research-profile
     - deep-research
     - academic-paper-reviewer
@@ -21,7 +22,7 @@ A general-purpose academic paper writing tool — 12-agent pipeline covering all
 
 **v2.5** adds two writing quality features:
 - **Style Calibration** (intake Step 10, optional) — Provide 3+ past papers and the pipeline learns your writing voice (sentence rhythm, vocabulary preferences, citation integration style). Applied as a soft guide during drafting; discipline conventions always take priority. See `shared/protocols/style_calibration_protocol.md`. If the active research profile sets a `voice` (`research-profile`, `--active --json`), invoke the `writing-voice` skill with that profile's rules instead of calibrating from past papers. A profile voice is prescriptive, not a soft guide, and `writing-voice`'s guardrails (never drop a limitation, never let a strengthened verb outrun its evidence, never let style touch a number) outrank its rules. With no profile voice, Style Calibration works as described.
-- **Writing Quality Check** (`references/writing_quality_check.md`) — A writing quality checklist applied during the draft self-review step. Catches overused AI-typical terms, em dash overuse, throat-clearing openers, uniform paragraph lengths, and monotonous sentence rhythm. These are good writing rules, not detection evasion.
+- **Writing Quality Check** (`references/writing_quality_check.md`) — A writing quality checklist applied during the draft self-review step. Catches overused AI-typical terms, em dash overuse, throat-clearing openers, uniform paragraph lengths, and monotonous sentence rhythm. These are good writing rules, not detection evasion. For a finished draft that a reader says "sounds like AI", or for a measured sweep with line numbers and a facts gate (no number or citation may change), use the `natural-prose` skill; its `prose_audit.py` is the scripted form of this check, with English and Chinese pattern packs.
 
 > **Routing discipline (v3.9.2):** see `.claude/CLAUDE.md` "Routing Discipline (v3.9.2)" + `shared/protocols/intent_clarification_protocol.md` for cross-skill routing rules. This skill assumes routing has already settled — ambiguous cross-phase materials should have been clarified upstream.
 

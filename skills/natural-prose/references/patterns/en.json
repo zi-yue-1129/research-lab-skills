@@ -1,0 +1,249 @@
+{
+ "language": "en",
+ "description": "English academic prose. Lexical patterns are case-insensitive and matched per sentence.",
+ "ignore_case": true,
+ "limits": {
+  "long_sentence": 38,
+  "rhythm_window": 5,
+  "rhythm_band": 0.25,
+  "rhythm_min_mean": 10,
+  "paragraph_cv_min": 0.15,
+  "list_share_max": 0.4,
+  "dash_max": 2
+ },
+ "dash_pattern": "—|(?<=\\w) -- (?=\\w)|(?<=\\w)---(?=\\w)|(?<=\\w) – (?=\\w)",
+ "filler_connectives": [
+  "Moreover",
+  "Furthermore",
+  "Additionally",
+  "In addition",
+  "Notably",
+  "Importantly",
+  "Crucially",
+  "Interestingly",
+  "Significantly",
+  "Indeed",
+  "Overall",
+  "In particular",
+  "Specifically",
+  "Besides"
+ ],
+ "enumeration_scaffold": "\\b(?:First(?:ly)?|To begin with)\\b[^\\n]*?\\b(?:Second(?:ly)?|Next)\\b[^\\n]*?\\b(?:Third(?:ly)?|Finally|Lastly)\\b",
+ "categories": [
+  {
+   "id": "stock-vocabulary",
+   "kind": "tell",
+   "hint": "Stock word that machine text overuses. Use the plain or field-specific word, or cut it.",
+   "patterns": [
+    "\\bdelv(?:e|es|ed|ing)\\b",
+    "\\btapestry\\b",
+    "\\btestament to\\b",
+    "\\bintricate(?:ly)?\\b",
+    "\\bpivotal\\b",
+    "\\bshowcas(?:e|es|ed|ing)\\b",
+    "\\bunderscor(?:e|es|ed|ing)\\b",
+    "\\brealm\\b",
+    "\\bseamless(?:ly)?\\b",
+    "\\bfoster(?:s|ed|ing)?\\b",
+    "\\bembark(?:s|ed|ing)?\\b",
+    "\\bmultifaceted\\b",
+    "\\bcornerstone\\b",
+    "\\bsynerg(?:y|ies|istic)\\b",
+    "\\bgroundbreaking\\b",
+    "\\bcutting-edge\\b",
+    "\\bgame[- ]chang(?:er|ing)\\b",
+    "\\bmeticulous(?:ly)?\\b",
+    "\\bcommendable\\b",
+    "\\bever-(?:evolving|changing|growing)\\b",
+    "\\binvaluable\\b",
+    "\\bunlock(?:s|ed|ing)? the\\b",
+    "\\bharness(?:es|ed|ing)? the power\\b",
+    "\\bin the realm of\\b",
+    "\\bvibrant\\b",
+    "\\bholistic\\b",
+    "\\bstreamlin(?:e|es|ed|ing)\\b",
+    "\\bnavigat(?:e|es|ing) the (?:complex|challeng)"
+   ]
+  },
+  {
+   "id": "significance-hype",
+   "kind": "tell",
+   "hint": "Asserts importance instead of showing it. Say what the work changes, and where the evidence is.",
+   "patterns": [
+    "\\bpav(?:e|es|ed|ing) the way\\b",
+    "\\b(?:crucial|pivotal|vital|key|important) step (?:toward|towards|forward)\\b",
+    "\\bplays? an? (?:crucial|vital|pivotal|key|significant|important|central) role\\b",
+    "\\bopens? (?:up )?(?:new|exciting) (?:avenues|possibilities|directions)\\b",
+    "\\bsheds? (?:new )?light on\\b",
+    "\\bof paramount importance\\b",
+    "\\bbridg(?:e|es|ed|ing) the gap\\b",
+    "\\brevolutioni[sz](?:e|es|ed|ing)\\b",
+    "\\bhas the potential to (?:transform|revolutioni[sz]e|reshape)\\b",
+    "\\b(?:marks?|represents?) a (?:significant|major|pivotal) (?:step|milestone|advance|shift)\\b",
+    "\\b(?:far-reaching|profound) implications\\b"
+   ]
+  },
+  {
+   "id": "formulaic-opener",
+   "kind": "tell",
+   "hint": "Generic scene-setting opener. Start with the specific problem or claim.",
+   "patterns": [
+    "^\\W*In recent years\\b",
+    "\\bwith the rapid (?:development|advancement|growth|progress) of\\b",
+    "^\\W*Despite (?:the )?(?:recent|significant|remarkable|considerable) (?:advances|progress|success)",
+    "\\bin today'?s (?:rapidly|fast|ever)",
+    "^\\W*In the (?:era|age) of\\b",
+    "\\bha(?:s|ve) (?:attracted|gained|received|garnered) (?:increasing|growing|considerable|significant|much) (?:attention|interest)\\b",
+    "\\bha(?:s|ve) (?:become|emerged as) a (?:hot|popular|prominent) (?:topic|research)"
+   ]
+  },
+  {
+   "id": "boilerplate-emphasis",
+   "kind": "tell",
+   "hint": "Announces that something matters. Delete the announcement; let the sentence show it.",
+   "patterns": [
+    "\\bit is (?:worth|important to|crucial to|essential to) (?:note|noting|mention|mentioning|highlight|emphasi[sz]e) that\\b",
+    "\\bit should be (?:noted|emphasi[sz]ed|pointed out|stressed|mentioned) that\\b",
+    "\\bit goes without saying\\b",
+    "\\bneedless to say\\b",
+    "\\bas a matter of fact\\b",
+    "\\bwhen it comes to\\b",
+    "\\bat the end of the day\\b",
+    "\\bit is clear that\\b",
+    "\\bit is evident that\\b"
+   ]
+  },
+  {
+   "id": "filler-phrase",
+   "kind": "tell",
+   "hint": "Wordy construction. Use the short form.",
+   "patterns": [
+    "\\bin order to\\b",
+    "\\bdue to the fact that\\b",
+    "\\bowing to the fact that\\b",
+    "\\bfor the purpose of\\b",
+    "\\bin the context of\\b",
+    "\\bserves as an? \\b",
+    "\\bstands as an? \\b",
+    "\\ba (?:wide|broad|diverse) (?:range|variety|array|spectrum) of\\b",
+    "\\bin light of the fact that\\b",
+    "\\bwith (?:respect|regard) to the\\b"
+   ]
+  },
+  {
+   "id": "negative-parallelism",
+   "kind": "tell",
+   "hint": "'Not just X, but Y' framing. State Y directly; mention X only if a reader would assume it.",
+   "patterns": [
+    "\\bnot (?:just|only|merely|simply) [^.;]{1,80}?,? but (?:also )?",
+    "\\bit'?s not (?:just )?about [^.;]{1,60}?[,;—] (?:it'?s|but) about\\b",
+    "\\bis not [^.;]{1,40}?[;,—] (?:it|this) is\\b"
+   ]
+  },
+  {
+   "id": "ing-tail",
+   "kind": "tell",
+   "hint": "A trailing '-ing' clause that adds a verdict, not information. Cut it, or make it a sentence with its evidence.",
+   "patterns": [
+    ",\\s*(?:thereby |thus )?(?:highlighting|underscoring|showcasing|emphasi[sz]ing|demonstrating|reflecting|illustrating|signal(?:l)?ing|paving|contributing to|offering|providing) (?:the |a |an |its |their |our |how |that )?[^.;]{0,60}[.;]?$"
+   ]
+  },
+  {
+   "id": "stock-conclusion",
+   "kind": "tell",
+   "hint": "Template wrap-up. End on the specific result or the specific open problem.",
+   "patterns": [
+    "^\\W*In (?:conclusion|summary)\\b",
+    "^\\W*To (?:sum up|summari[sz]e)\\b",
+    "\\b(?:future|further) (?:research|work|studies) (?:is|are) (?:needed|warranted|required) to\\b",
+    "\\b(?:this|our) (?:study|work|paper|research) (?:highlights|underscores|showcases|sheds light on)\\b"
+   ]
+  },
+  {
+   "id": "overclaiming-verb",
+   "kind": "check",
+   "hint": "Strong verb. Keep it only if the evidence is that strong (a proof, a pre-registered test); otherwise 'shows', 'indicates', 'is consistent with'.",
+   "patterns": [
+    "\\bprov(?:e|es|ed|en)\\b(?! (?:to be|useful|effective|difficult))",
+    "\\b(?:clearly|conclusively|definitively|unequivocally|undeniably) (?:show|shows|demonstrate|demonstrates|establish|establishes|prove|proves)\\b",
+    "\\bguarantee(?:s|d)?\\b",
+    "\\bconfirm(?:s|ed)? (?:that|our hypothesis)\\b",
+    "\\bestablish(?:es|ed)? that\\b",
+    "\\b(?:always|never|all|universally) (?:outperform|improve|superior)",
+    "\\bsolv(?:e|es|ed) the problem\\b"
+   ]
+  },
+  {
+   "id": "significance-without-test",
+   "kind": "check",
+   "hint": "'Significant' with no number or test in the sentence. Add the statistic and test, or use a word that does not imply one.",
+   "unless_sentence_matches": "\\d|\\bp\\s*[<=>]|\\bCI\\b|\\btest\\b|Table|Figure|\\\\ref|\\\\cite|\\[\\d",
+   "patterns": [
+    "\\bsignificant(?:ly)?\\b",
+    "\\bsubstantial(?:ly)?\\b",
+    "\\bdramatic(?:ally)?\\b",
+    "\\bremarkabl[ey]\\b",
+    "\\bmarked(?:ly)?\\b"
+   ]
+  },
+  {
+   "id": "empty-intensifier",
+   "kind": "check",
+   "hint": "Size word with no size. Replace with the count, or cut.",
+   "patterns": [
+    "\\bextensive (?:experiments|evaluation|analysis|analyses|studies)\\b",
+    "\\bcomprehensive (?:experiments|evaluation|analysis|study|review|framework)\\b",
+    "\\bthorough(?:ly)? (?:experiments|evaluat|analy)",
+    "\\bnumerous\\b",
+    "\\bmyriad\\b",
+    "\\bplethora\\b",
+    "\\bvarious\\b",
+    "\\ba (?:large|vast) (?:number|body|amount) of\\b"
+   ]
+  },
+  {
+   "id": "novelty-claim",
+   "kind": "check",
+   "hint": "Novelty asserted. Say what is new relative to the closest prior work, by name.",
+   "patterns": [
+    "\\bto the best of our knowledge\\b",
+    "\\bfor the first time\\b",
+    "\\bnovel\\b",
+    "\\bunprecedented\\b",
+    "\\bfirst-ever\\b"
+   ]
+  },
+  {
+   "id": "vague-hedge",
+   "kind": "check",
+   "hint": "Hedge with no size. Quantify it, or keep a hedge that names the uncertainty ('suggests', 'is consistent with').",
+   "patterns": [
+    "\\bsomewhat\\b",
+    "\\brelatively\\b",
+    "\\bfairly\\b",
+    "\\bto (?:some|a certain) (?:extent|degree)\\b",
+    "\\bquite\\b",
+    "\\barguably\\b"
+   ]
+  },
+  {
+   "id": "citation-dump",
+   "kind": "check",
+   "hint": "Four or more citations in one bracket. Cite the one or two that matter and say what each did.",
+   "patterns": [
+    "\\[\\s*\\d+(?:\\s*[,–-]\\s*\\d+){3,}\\s*\\]",
+    "\\\\cite[pt]?\\{[^}]*,[^}]*,[^}]*,[^}]*\\}",
+    "\\([^()]*\\d{4}[a-z]?;[^()]*\\d{4}[a-z]?;[^()]*\\d{4}[a-z]?;[^()]*\\d{4}[a-z]?\\)"
+   ]
+  },
+  {
+   "id": "contribution-cliche",
+   "kind": "check",
+   "hint": "Generic contribution framing. Each contribution should name its result.",
+   "patterns": [
+    "\\bour (?:main |key )?contributions (?:are|can be summari[sz]ed|are (?:three|two|four)fold|are as follows)\\b",
+    "\\bthe contributions of this (?:paper|work|study) are\\b"
+   ]
+  }
+ ]
+}
