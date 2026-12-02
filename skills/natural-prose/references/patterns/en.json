@@ -9,7 +9,8 @@
   "rhythm_min_mean": 10,
   "paragraph_cv_min": 0.15,
   "list_share_max": 0.4,
-  "dash_max": 2
+  "dash_max": 2,
+  "slide_unit": 25
  },
  "dash_pattern": "—|(?<=\\w) -- (?=\\w)|(?<=\\w)---(?=\\w)|(?<=\\w) – (?=\\w)",
  "filler_connectives": [

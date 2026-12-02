@@ -12,6 +12,14 @@ Two jobs, both deterministic and stdlib-only:
     structure, and dashes. It reports; it does not rewrite. The rewrite is a
     judgment call the skill makes with the author.
 
+``--register slides``
+    The same lexical patterns, applied to slide text: a .pptx (findings by
+    slide number, speaker notes included) or a deck spec / plan file (.yaml,
+    .md; findings by line). Bullets and short fragments are normal on a slide,
+    so the prose structure rules (rhythm, paragraph length, list share,
+    dashes) are off; instead a bullet longer than the pack's ``slide_unit``
+    limit is flagged as dense.
+
 ``--compare BEFORE AFTER``
     The facts gate. Inventories every number, citation, cross-reference and
     inline equation in both versions and fails (exit 1) if any was dropped or
@@ -25,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 import statistics
 import sys
@@ -56,9 +65,66 @@ def read_docx(path: Path) -> str:
     return "\n\n".join(paras)
 
 
+PML = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+DML = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+PKG_REL = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+
+
+@dataclass
+class SlideText:
+    number: int
+    paragraphs: List[str]
+    notes: List[str]
+
+
+def _paragraphs(xml: bytes) -> List[str]:
+    root = ElementTree.fromstring(xml)
+    out = []
+    for p in root.iter(f"{DML}p"):
+        text = "".join(t.text or "" for t in p.iter(f"{DML}t")).strip()
+        if text:
+            out.append(text)
+    return out
+
+
+def _rels(zf: zipfile.ZipFile, part: str) -> Dict[str, str]:
+    folder, name = part.rsplit("/", 1)
+    rels_part = f"{folder}/_rels/{name}.rels"
+    if rels_part not in zf.namelist():
+        return {}
+    root = ElementTree.fromstring(zf.read(rels_part))
+    out = {}
+    for r in root.iter(f"{PKG_REL}Relationship"):
+        target = r.get("Target", "")
+        out[r.get("Id", "")] = target.lstrip("/") if target.startswith("/") else posixpath.normpath(f"{folder}/{target}")
+    return out
+
+
+def read_pptx(path: Path) -> List[SlideText]:
+    """Slide and speaker-note paragraphs, in presentation order."""
+    slides: List[SlideText] = []
+    with zipfile.ZipFile(path) as zf:
+        pres = ElementTree.fromstring(zf.read("ppt/presentation.xml"))
+        rels = _rels(zf, "ppt/presentation.xml")
+        order = [rels.get(s.get(f"{REL}id", ""), "") for s in pres.iter(f"{PML}sldId")]
+        for i, part in enumerate(order, 1):
+            if part not in zf.namelist():
+                continue
+            notes: List[str] = []
+            for target in _rels(zf, part).values():
+                if "notesSlide" in target and target in zf.namelist():
+                    notes = [t for t in _paragraphs(zf.read(target)) if not re.fullmatch(r"\d+", t)]
+            slides.append(SlideText(i, _paragraphs(zf.read(part)), notes))
+    return slides
+
+
 def read_text(path: Path) -> str:
-    if path.suffix.lower() == ".docx":
+    suffix = path.suffix.lower()
+    if suffix == ".docx":
         return read_docx(path)
+    if suffix == ".pptx":
+        return "\n\n".join("\n".join(s.paragraphs + s.notes) for s in read_pptx(path))
     return path.read_text(encoding="utf-8")
 
 
@@ -238,6 +304,7 @@ class Finding:
     line: int
     excerpt: str
     hint: str
+    where: str = ""  # "S3", "S3 notes" in slide mode; empty means line
 
 
 @dataclass
@@ -368,11 +435,70 @@ def audit(text: str, path: str, lang: Optional[str] = None,
     return rep
 
 
+YAML_KEY = re.compile(r"^\s*(?:-\s+)?[A-Za-z_][\w.\-]*:\s*")
+NON_TEXT_VALUE = re.compile(r"^[\x21-\x7e]*$")  # one ASCII token: an id, path, colour, number
+
+
+def slide_units_from_text(text: str) -> List[Tuple[str, int, str]]:
+    """(where, line, text) units from a deck spec, plan, or outline file."""
+    units = []
+    for i, raw in enumerate(text.splitlines(), 1):
+        line = YAML_KEY.sub("", raw, count=1).strip().strip("\"'|>").strip()
+        line = re.sub(r"^(?:[-*+]|#+|\d+[.)])\s+", "", line)
+        if not line or NON_TEXT_VALUE.match(line) or line == "---":
+            continue
+        units.append(("", i, line))
+    return units
+
+
+def audit_slides(units: List[Tuple[str, int, str]], path: str, lang: Optional[str] = None) -> Report:
+    """Lexical audit of slide text. Units are (where, line, text), in order.
+
+    Units sharing a ``where`` belong to one slide (or one slide's notes);
+    file-based units have an empty ``where`` and are grouped as one run.
+    """
+    lang = lang or detect_lang("\n".join(u[2] for u in units))
+    pack = load_pack(lang)
+    limit = pack["limits"].get("slide_unit", 30)
+    units_len = [length_of(strip_markup(u[2]), lang) for u in units]
+    rep = Report(path, lang, sum(units_len), len(units), stats={"register": "slides"})
+    for (where, line, text), n in zip(units, units_len):
+        for cat in pack["categories"]:
+            if cat["_unless"] and cat["_unless"].search(text):
+                continue
+            for rx in cat["_re"]:
+                for m in rx.finditer(text):
+                    rep.findings.append(Finding(cat["kind"], cat["id"], line, excerpt(text, m), cat["hint"], where))
+        if n > limit and not where.endswith("notes"):
+            unit = "characters" if lang == "zh" else "words"
+            rep.findings.append(Finding("structure", "dense-bullet", line, excerpt(text),
+                                        hint(pack, "dense-bullet", "{n} {unit} on one line. A slide line carries one point; move the rest to the speaker notes.", n=n, unit=unit), where))
+    prev: Optional[Tuple[str, int, str]] = None
+    for u in units:
+        hit = bool(pack["_connective"].search(strip_markup(u[2])))
+        if hit and prev is not None and prev[0] == u[0] and (u[0] or u[1] - prev[1] <= 2):
+            rep.findings.append(Finding("tell", "connective-run", u[1], excerpt(u[2]),
+                                        hint(pack, "connective-run", "Two sentences in a row open with a filler connective. Let the logic carry the second one, or join them."), u[0]))
+        prev = u if hit else None
+    return rep
+
+
+def slide_units(path: Path, notes: bool = True) -> List[Tuple[str, int, str]]:
+    if path.suffix.lower() == ".pptx":
+        units = []
+        for s in read_pptx(path):
+            units += [(f"S{s.number}", s.number, t) for t in s.paragraphs]
+            if notes:
+                units += [(f"S{s.number} notes", s.number, t) for t in s.notes]
+        return units
+    return slide_units_from_text(read_text(path))
+
+
 def render_report(rep: Report) -> str:
     unit = "characters" if rep.lang == "zh" else "words"
     per = "2000 characters" if rep.lang == "zh" else "1000 words"
     out = [f"# Prose audit: {rep.path}", "",
-           f"Language pack: `{rep.lang}`. {rep.units} {unit} of prose, {rep.sentences} sentences.",
+           f"Language pack: `{rep.lang}`. {rep.units} {unit} of {'slide text' if rep.stats.get('register') == 'slides' else 'prose'}, {rep.sentences} {'text units' if rep.stats.get('register') == 'slides' else 'sentences'}.",
            f"Tells: {rep.count('tell')} ({rep.density()} per {per}). Checks: {rep.count('check')}. Structure: {rep.count('structure')}.",
            ""]
     if rep.stats:
@@ -394,7 +520,7 @@ def render_report(rep: Report) -> str:
         out.append("")
         for f in items:
             ex = f" `{f.excerpt}`" if f.excerpt else ""
-            out.append(f"- L{f.line} **{f.category}**{ex}: {f.hint}")
+            out.append(f"- {f.where or 'L' + str(f.line)} **{f.category}**{ex}: {f.hint}")
         out.append("")
     if not rep.findings:
         out.append("No findings.")
@@ -450,9 +576,12 @@ def compare(before: str, after: str) -> Dict[str, List[str]]:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("paths", nargs="*", type=Path, help="Drafts to audit (.md .txt .tex .docx)")
+    ap.add_argument("paths", nargs="*", type=Path, help="Drafts to audit (.md .txt .tex .docx .pptx .yaml)")
     ap.add_argument("--lang", choices=sorted(p.stem for p in PATTERN_DIR.glob("*.json")),
                     help="Pattern pack; detected from the text when omitted")
+    ap.add_argument("--register", choices=("prose", "slides"), default=None,
+                    help="prose (default) or slides; .pptx files are always audited as slides")
+    ap.add_argument("--no-notes", action="store_true", help="Slides: skip speaker notes")
     ap.add_argument("--long", type=int, help="Override the long-sentence limit")
     ap.add_argument("--max-density", type=float,
                     help="Exit 2 when tells per 1000 words (2000 characters for zh) exceed this")
@@ -484,7 +613,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     reports = []
     for p in args.paths:
         try:
-            rep = audit(read_text(p), str(p), args.lang, args.long)
+            if args.register == "slides" or p.suffix.lower() == ".pptx":
+                rep = audit_slides(slide_units(p, not args.no_notes), str(p), args.lang)
+            else:
+                rep = audit(read_text(p), str(p), args.lang, args.long)
         except (OSError, zipfile.BadZipFile, KeyError, FileNotFoundError) as e:
             print(f"error: {p}: {e}", file=sys.stderr)
             return 3

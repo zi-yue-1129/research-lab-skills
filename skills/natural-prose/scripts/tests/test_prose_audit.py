@@ -121,3 +121,70 @@ def test_cli_exit_codes(tmp_path: Path) -> None:
     assert pa.main([str(a), "--max-density", "1"]) == 2
     assert pa.main(["--compare", str(a), str(b)]) == 1
     assert pa.main(["--compare", str(a), str(a)]) == 0
+
+
+# --------------------------------------------------------------------------
+# Slide register
+# --------------------------------------------------------------------------
+
+def _deck(tmp_path: Path, slides: list[tuple[list[str], str]]) -> Path:
+    pptx = pytest.importorskip("pptx")
+    prs = pptx.Presentation()
+    for bullets, notes in slides:
+        slide = prs.slides.add_slide(prs.slide_layouts[1])
+        slide.shapes.title.text = bullets[0]
+        body = slide.placeholders[1].text_frame
+        body.text = bullets[1] if len(bullets) > 1 else ""
+        for b in bullets[2:]:
+            body.add_paragraph().text = b
+        if notes:
+            slide.notes_slide.notes_text_frame.text = notes
+    path = tmp_path / "deck.pptx"
+    prs.save(path)
+    return path
+
+
+def test_pptx_slide_audit_reports_by_slide(tmp_path: Path) -> None:
+    deck = _deck(tmp_path, [
+        (["Results", "Accuracy 91.2% (Table 3)", "Training takes 2 h"], ""),
+        (["Takeaways", "This paves the way for robust models",
+          "Our method significantly outperforms all baselines"], "It is worth noting that we delve into this."),
+    ])
+    rep = pa.audit_slides(pa.slide_units(deck), str(deck), "en")
+    where = {(f.category, f.where) for f in rep.findings}
+    assert ("significance-hype", "S2") in where
+    assert ("significance-without-test", "S2") in where
+    assert ("boilerplate-emphasis", "S2 notes") in where
+    assert not any(f.where == "S1" for f in rep.findings)
+    # bullets are normal on slides: no prose structure rules
+    assert not {"list-heavy", "uniform-rhythm", "uniform-paragraphs", "dash"} & {f.category for f in rep.findings}
+    assert pa.main([str(deck)]) == 0
+
+
+def test_pptx_skip_notes_and_dense_bullet(tmp_path: Path) -> None:
+    long = "The encoder " + " ".join(["reads"] * 30) + " rows."
+    deck = _deck(tmp_path, [(["Method", long], "It is worth noting that this matters.")])
+    rep = pa.audit_slides(pa.slide_units(deck, notes=False), str(deck), "en")
+    cats_found = {f.category for f in rep.findings}
+    assert "dense-bullet" in cats_found and "boilerplate-emphasis" not in cats_found
+
+
+def test_pptx_facts_gate(tmp_path: Path) -> None:
+    a = _deck(tmp_path, [(["Results", "Accuracy 91.2% (Table 3)"], "")])
+    b_dir = tmp_path / "b"
+    b_dir.mkdir()
+    b = _deck(b_dir, [(["Results", "Accuracy 92.1% (Table 3)"], "")])
+    assert pa.main(["--compare", str(a), str(a)]) == 0
+    assert pa.main(["--compare", str(a), str(b)]) == 1
+
+
+def test_slide_spec_file(tmp_path: Path) -> None:
+    spec = tmp_path / "deck.yaml"
+    spec.write_text(
+        "deck:\n  preset: zh-classroom\nslides:\n"
+        "  - layout: title\n    title: 隨著深度學習的快速發展，影像分類受到關注\n"
+        "  - layout: facts\n    image: img/a.png\n    title: 準確率 91.2%（表 3）\n",
+        encoding="utf-8")
+    rep = pa.audit_slides(pa.slide_units(spec), str(spec))
+    assert rep.lang == "zh"
+    assert [(f.category, f.line) for f in rep.findings] == [("formulaic-opener", 5)]

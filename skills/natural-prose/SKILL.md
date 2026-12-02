@@ -1,6 +1,6 @@
 ---
 name: natural-prose
-description: "Audit and revise academic prose that reads as machine-written (stock phrases, inflated claims, filler connectives, uniform sentence rhythm, list-heavy structure) so it reads as its author wrote it, with every number, citation and limitation kept. Language patterns come from selectable packs (`en`, `zh`). Not for hiding AI use: disclosure rules still apply. Triggers: sounds like AI, too AI, AI tone, reads like ChatGPT, my advisor says this sounds AI-written, make it sound natural, de-AI, humanize my paper, 太有AI味, AI味, 去AI味, 很像AI寫的, 像機器寫的, 老師說太像AI, 讓文字更自然."
+description: "Audit and revise academic prose and slide text that reads as machine-written (stock phrases, inflated claims, filler connectives, uniform sentence rhythm, list-heavy structure) so it reads as its author wrote it, with every number, citation and limitation kept. Language patterns come from selectable packs (`en`, `zh`). Not for hiding AI use: disclosure rules still apply. Triggers: sounds like AI, too AI, AI tone, reads like ChatGPT, my advisor says this sounds AI-written, make it sound natural, de-AI, humanize my paper, 太有AI味, AI味, 去AI味, 很像AI寫的, 像機器寫的, 老師說太像AI, 讓文字更自然."
 metadata:
   version: "1.0.0"
   last_updated: "2026-12-02"
@@ -12,6 +12,8 @@ metadata:
     - writing-voice
     - research-profile
     - academic-paper-reviewer
+    - report-slides
+    - lecture-slides
 ---
 
 # Natural Prose
@@ -41,7 +43,8 @@ a citation, or a reason.
 
 ## Inputs
 
-- The draft: Markdown, plain text, LaTeX or `.docx` (one section is fine).
+- The draft: Markdown, plain text, LaTeX or `.docx` (one section is fine),
+  or a deck: `.pptx`, or a slide spec or plan (see *Slides*).
 - Optional: something the author wrote before using AI tools (a thesis
   chapter, an old paper). It is the best guide to their real voice; read it
   with `shared/protocols/style_calibration_protocol.md`.
@@ -217,6 +220,28 @@ After every revision:
   collaborator, a foundation it builds on). Aims name questions or outcomes,
   not techniques. Follow the funder's own template for structure. See
   `references/proposal_register.md`.
+
+## Slides
+
+Slide text and speaker notes pick up the same stock phrases, and an
+overclaimed takeaway is worse on a slide, because it is the line the audience
+remembers. The slide register keeps the lexical patterns and drops the prose
+structure rules, since bullets and fragments are normal there:
+
+```bash
+python3 "$NP_DIR/scripts/prose_audit.py" deck.pptx                    # by slide, notes included
+python3 "$NP_DIR/scripts/prose_audit.py" deck.pptx --no-notes
+python3 "$NP_DIR/scripts/prose_audit.py" --register slides plan.yaml  # a spec or plan, by line
+python3 "$NP_DIR/scripts/prose_audit.py" --compare old.pptx new.pptx  # facts gate works on decks too
+```
+
+A `.pptx` is always audited in the slide register. Off: rhythm, paragraph
+length, list share, dashes. On: every tell and check, filler-connective runs
+within one slide, and `dense-bullet` (a line over the pack's `slide_unit`
+limit: 25 words or 45 characters), which usually means a second point that
+belongs in the notes. Fix the source (spec or plan), not the exported file.
+`report-slides` runs this in its Stage 4 content review and `lecture-slides`
+after its preview step.
 
 ## Using it with other skills
 

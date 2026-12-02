@@ -9,7 +9,8 @@
   "rhythm_min_mean": 15,
   "paragraph_cv_min": 0.15,
   "list_share_max": 0.4,
-  "dash_max": 2
+  "dash_max": 2,
+  "slide_unit": 45
  },
  "dash_pattern": "——|—",
  "filler_connectives": [
@@ -227,6 +228,7 @@
   "enumeration-scaffold": "「首先…其次…最後」的骨架。只有真的是先後步驟才保留；否則用論點之間的邏輯關係串接。",
   "list-heavy": "{n_body} 個內文區塊中有 {n_list} 個是條列。論文以段落論證；條列只留給真正的列舉（資料集、步驟、假設）。",
   "bold-lead-ins": "{n} 個區塊以粗體標籤加冒號開頭。在論文裡改寫成主題句。",
-  "dash": "破折號當插入語用。改用逗號、冒號、括號，或拆成兩句。"
+  "dash": "破折號當插入語用。改用逗號、冒號、括號，或拆成兩句。",
+  "dense-bullet": "單行 {n} 字。投影片一行只放一個重點，其餘移到講者備註。"
  }
 }

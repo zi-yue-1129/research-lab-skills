@@ -40,6 +40,22 @@ Triggered when `intended_visual_type` is not `none` for a slide whose content is
 ### weak-continuity
 Triggered when a slide's `dependencies` reference a prior slide whose content it does not actually build on, or when there is a narrative jump with no bridging `speaker_message` to guide the audience. Continuity is what transforms individual slides into a coherent story.
 
+### Wording (with `natural-prose`)
+If the `natural-prose` skill is installed, run its audit over the plan before writing findings:
+
+```bash
+NPA="$(find ~/.claude -path "*/natural-prose/scripts/prose_audit.py" | head -1)"
+python3 "$NPA" --register slides <plan.yaml> --json
+```
+
+It reports by line; map each line to its `slide_id`. Then:
+
+- An `overclaiming-verb` or `significance-without-test` check on a slide whose `evidence_refs` do not back that strength ("proves", "significantly" with no test) is an **unsupported-claim**.
+- A tell (stock phrasing such as "paves the way", "plays a crucial role", 「具有重要意義」「值得注意的是」) in a title, `key_takeaway`, or `speaker_message` is kind **other**, with a description that starts `stock-phrasing:` and names the phrase and the slide. Takeaways are what the audience remembers, so they should say the specific result.
+- Ignore the audit's list-shape rules: bullets are normal on slides. A `dense-bullet` finding is advisory; mention it only when the line plainly holds two points.
+
+If the skill is not installed, apply the same two rules by reading.
+
 ## Output Format
 
 Report your findings in Review Result format. When all findings are resolved or none exist, set `status: passed`; otherwise set `status: failed`.

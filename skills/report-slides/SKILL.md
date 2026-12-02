@@ -296,7 +296,10 @@ valid, `deck.status: planning -> content_review`.
 
 ### 4. Content review
 
-Dispatch `content_reviewer_agent` with the Deck Plan path. The agent returns a
+Dispatch `content_reviewer_agent` with the Deck Plan path. Where `natural-prose`
+is installed, the agent also runs its slide-register audit over the plan, so
+stock phrasing and claims stronger than their `evidence_refs` come back as
+findings (see the agent's *Wording* section). The agent returns a
 Review Result (`subject_type: plan`, `subject_id: $DECK_ID`); orchestrator
 writes it and validates:
 
@@ -1159,6 +1162,10 @@ After all slides are generated, print:
 - `chart_list.md` note if applicable
 - Updated log files
 - PPTX path if exported
+- Wording check, if `natural-prose` is installed:
+  `python3 "$(find ~/.claude -path "*/natural-prose/scripts/prose_audit.py" | head -1)" deck.pptx`
+  reports stock phrasing and unbacked claims by slide (notes included). List
+  what remains; fix by revising the plan, not by editing the exported file
 - Import tips: drag SVG into Keynote (macOS); LibreOffice Impress opens SVG natively
 
 ---
