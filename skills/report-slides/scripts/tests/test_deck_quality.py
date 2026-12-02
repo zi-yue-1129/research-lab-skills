@@ -174,6 +174,35 @@ def test_wording_rules_leave_plain_text_alone(tmp_path: Path, text: str) -> None
     assert rules_of(check(prs, tmp_path)) == []
 
 
+@pytest.mark.parametrize("text", [
+    "This paves the way for robust detectors",
+    "It is worth noting that recall improves",
+    "隨著深度學習的快速發展，偵測受到關注",
+    "本方法具有重要的理論意義",
+])
+def test_stock_phrasing_flags_b5(tmp_path: Path, text: str) -> None:
+    if dq.rules.natural_prose_audit() is None:
+        pytest.skip("natural-prose is not installed beside report-slides")
+    prs = new_deck()
+    add_text(add_slide(prs), text, w=10)
+    assert "B5" in rules_of(check(prs, tmp_path))
+
+
+def test_b5_leaves_evidence_wording_and_notes_to_review(tmp_path: Path) -> None:
+    prs = new_deck()
+    # "significantly" is a natural-prose *check*, not a tell: content review judges it
+    add_text(add_slide(prs, notes="It is worth noting that this paves the way."),
+             "Recall improves significantly", w=10)
+    assert "B5" not in rules_of(check(prs, tmp_path))
+
+
+def test_b5_skipped_without_natural_prose(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(dq.rules, "_PROSE_AUDIT", [None])
+    prs = new_deck()
+    add_text(add_slide(prs), "This paves the way for robust detectors", w=10)
+    assert "B5" not in rules_of(check(prs, tmp_path))
+
+
 def test_preset_adds_source_labels(tmp_path: Path) -> None:
     prs = new_deck()
     add_text(add_slide(prs), "來源：自行整理")

@@ -208,6 +208,59 @@ def check_wording(prs, cfg: Config) -> list[Finding]:
     return found
 
 
+_PROSE_AUDIT: list = []  # memo: [module or None]
+
+
+def natural_prose_audit():
+    """``prose_audit`` from the ``natural-prose`` skill installed beside this one.
+
+    Returns ``None`` when that skill is not installed; B5 is then skipped
+    rather than failed, because it depends on another skill's pattern packs.
+    """
+    if not _PROSE_AUDIT:
+        path = Path(__file__).resolve().parents[3] / "natural-prose" / "scripts" / "prose_audit.py"
+        module = None
+        if path.is_file():
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("natural_prose_audit", path)
+            if spec and spec.loader:
+                import sys
+                module = importlib.util.module_from_spec(spec)
+                sys.modules[spec.name] = module  # dataclasses look their module up here
+                spec.loader.exec_module(module)
+        _PROSE_AUDIT.append(module)
+    return _PROSE_AUDIT[0]
+
+
+def check_stock_phrasing(prs, cfg: Config) -> list[Finding]:
+    """B5: stock phrasing on the slide, by ``natural-prose``'s pattern packs.
+
+    Only its *tells* count here: phrases that are rewritten whatever the
+    evidence ("paves the way", 「具有重要意義」). Its *checks* ("significantly",
+    "prove") need the evidence to judge and stay with the content review, and
+    its prose structure rules do not apply to bullets. Speaker notes are not
+    gated.
+    """
+    if "B5" not in cfg.rules:
+        return []
+    audit = natural_prose_audit()
+    if audit is None:
+        return []
+    units = [(f"S{n}", n, text) for n, slide in enumerate(prs.slides, 1)
+             for text in slide_paragraphs(slide)]
+    if not units:
+        return []
+    allow = set(cfg.allow)
+    report = audit.audit_slides(units, "", None)
+    found = []
+    for f in report.findings:
+        if f.kind != "tell" or any(term in f.excerpt for term in allow):
+            continue
+        found.append(Finding("B5", f.line, f"stock phrasing ({f.category}) in "
+                             f"{_snip(f.excerpt, 48)!r}: {f.hint}", f.excerpt))
+    return found
+
+
 # ── E. layout ─────────────────────────────────────────────────────────────
 
 def _has_arrowhead(el) -> bool:
@@ -427,6 +480,7 @@ CHECKS = (
     ("A1", check_fonts),
     ("A3", check_theme_fonts),
     ("B1", check_wording),
+    ("B5", check_stock_phrasing),
     ("E1", check_connectors),
     ("E2", check_layout),
     ("F2", check_notes),

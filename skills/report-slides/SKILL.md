@@ -1027,7 +1027,7 @@ Technical and research-progress decks follow
 shape semantics, layout, notes and files, each rule with its reason and how
 it is checked.
 
-- **Automatic rules** (A1–A3, B1, B2, B4, E1, E2 screen, F2, F3, G1) are
+- **Automatic rules** (A1–A3, B1, B2, B4, B5, E1, E2 screen, F2, F3, G1) are
   checked by `deck_quality`. `svg_to_pptx` and `to_pptx.py` run it after
   writing the deck, in both modes, and **any finding fails the export** (exit
   1, output renamed `<name>.rejected.pptx`). To let a finding through, list it
