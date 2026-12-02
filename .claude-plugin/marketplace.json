@@ -40,7 +40,8 @@
         "./skills/academic-paper",
         "./skills/academic-paper-reviewer",
         "./skills/academic-pipeline",
-        "./skills/writing-voice"
+        "./skills/writing-voice",
+        "./skills/natural-prose"
       ]
     }
   ]

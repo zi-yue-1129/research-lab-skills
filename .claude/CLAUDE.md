@@ -94,6 +94,8 @@ Otherwise, classify the user's input:
 
 6. **research-project-init vs deep-research socratic**: research-project-init = scopes a *project* (problem statement, scope, exclusions, contributions, constraints, resources, milestones, success/stop conditions, risks, ethics) and registers it in agent-state, without sharpening any research question or doing research. deep-research socratic = sharpens a *single* research question (FINER scoring, methodology blueprint) once one exists. When the user's request is about project-level scope/governance rather than one question, prefer research-project-init; when it's about clarifying one question, prefer deep-research socratic (unchanged default). Recommended flow: research-project-init → deep-research (socratic/full).
 
+7. **natural-prose vs writing-voice**: natural-prose = removes machine-typical patterns (stock phrases, inflated claims, uniform rhythm, list-heavy structure) for any author, with a facts gate. writing-voice = applies one prescriptive voice from the active profile. When a reader says a draft "sounds like AI" (太有AI味), route to natural-prose; when a profile voice is active, apply it first, and its rules win on style while both skills' guardrails hold.
+
 ## Key Rules
 
 - All claims must have citations
@@ -128,6 +130,7 @@ research-project-init (optional)
 | `academic-paper` v3.2.0 | Paper writer |
 | `academic-paper-reviewer` v1.10.0 | Peer reviewer |
 | `academic-pipeline` v3.11.1 | Pipeline orchestrator |
+| `natural-prose` v1.0.0 | Audit/revise machine-sounding prose; `en`/`zh` pattern packs; facts gate |
 | `lecture-slides` v1.0.0 | Teaching decks (course lectures, tutorials); course styles are named presets, e.g. `zh-classroom` |
 
 ## Handoff Protocol

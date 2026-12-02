@@ -45,7 +45,7 @@ $ResolverSkills = @("resource-resolver", "agent-state", "research-profile")
 # Lab skills (experiment journal + presentations + mode routing)
 $LabSkills = @("research-log", "report-slides", "lecture-slides", "research-mode")
 # Academic Research Skills (deep research, paper writing, review, pipeline)
-$ArsSkills = @("research-project-init", "deep-research", "academic-paper", "academic-paper-reviewer", "academic-pipeline", "writing-voice")
+$ArsSkills = @("research-project-init", "deep-research", "academic-paper", "academic-paper-reviewer", "academic-pipeline", "writing-voice", "natural-prose")
 
 # Skills renamed or replaced in earlier releases. Installing removes a stale
 # copy so its old triggers cannot shadow the replacement.

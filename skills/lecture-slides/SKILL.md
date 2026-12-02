@@ -100,6 +100,19 @@ has one idea, emphasis colour is used once, the running case returns at the
 end, and the preset's style guide holds. LibreOffice substitutes fonts it
 lacks (for example 標楷體), so judge layout here, not typeface.
 
+Then check the wording, if the `natural-prose` skill is installed:
+
+```bash
+NPA="$(find ~/.claude -path "*/natural-prose/scripts/prose_audit.py" | head -1)"
+python3 "$NPA" <topic>.pptx            # by slide, speaker notes included
+```
+
+It flags stock phrasing (「隨著…的快速發展」, "plays a crucial role") and
+claims with no number or source behind them, in slide text and in the
+spoken notes. Bullets and fragments are normal on a slide and are not
+flagged. Fix findings in the spec and rebuild; keep a flagged phrase only
+when it is the lecture's actual point.
+
 ### 6. Deliver
 
 Give the user the `.pptx`, the spec, and the list of image placeholders still

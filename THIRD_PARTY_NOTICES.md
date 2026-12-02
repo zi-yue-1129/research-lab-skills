@@ -87,6 +87,12 @@ at all** — that gap is corrected here.
 | `skills/agent-state/` | `1e643af`, 2026-08-05 |
 | `skills/research-project-init/` | `0b3a016`, 2026-08-06 |
 
+### Ideas credited, no text or code reused
+
+| Path | Credit |
+|---|---|
+| `skills/natural-prose/` | Pattern categories and the claim-and-evidence emphasis were informed by [academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer) (MIT, © 2026 AIScientists-Dev), which builds on [humanizer](https://github.com/blader/humanizer) (MIT, blader). The skill text, the `en`/`zh` pattern packs, the examples, and `prose_audit.py` were written independently in this repository; no text or code was copied. |
+
 ---
 
 ## Known issues
