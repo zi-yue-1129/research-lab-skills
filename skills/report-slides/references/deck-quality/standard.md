@@ -73,6 +73,16 @@ lines go in the speaker notes.
 source, Credit; the preset adds its own language's), Windows paths, relative
 or absolute paths ending in a file name, and bare data or code file names.
 
+**B5 (auto). No stock phrasing on the slide.** "Paves the way", "plays a
+crucial role", 「隨著…的快速發展」「具有重要意義」 say that something matters
+without saying what. A slide line is what the audience remembers; make it the
+specific result.
+*Check:* the *tells* of the `natural-prose` skill's pattern packs (`en`,
+`zh`), on the text drawn on each slide; the pack is picked from the deck's
+script. Its *checks* (words such as "significantly" that need the evidence
+to judge) are left to the content review, and speaker notes are not gated.
+When `natural-prose` is not installed beside this skill, B5 is skipped.
+
 ## C. Numbers
 
 **C1 (manual).** Every number says what it is, how it is computed, on which

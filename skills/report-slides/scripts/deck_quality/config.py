@@ -25,6 +25,7 @@ RULES: dict[str, str] = {
     "B1": "mathematical notation, not code identifiers",
     "B2": "no internal version numbers, experiment codes, or run ids",
     "B4": "no source footnotes or file paths on the slide",
+    "B5": "no stock phrasing on the slide (natural-prose pattern packs, when installed)",
     "E1": "connector lines are horizontal and vertical segments only",
     "E2": "text does not overlap other text or leave the page",
     "F2": "every slide has speaker notes",
