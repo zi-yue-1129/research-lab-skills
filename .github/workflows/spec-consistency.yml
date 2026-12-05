@@ -126,6 +126,24 @@ jobs:
           PYTHONPATH: .
         run: python3 -m unittest tests.checks.test_check_version_consistency -v
 
+      - name: Check skill version bump (pull requests)
+        # A PR that changes skills/<name>/ must bump that skill's
+        # metadata.version and add a CHANGELOG [Unreleased] entry. Fix with
+        # `python3 scripts/tooling/bump_version.py skill <name> <level>`.
+        # Path-only sweeps across many skills can carry the
+        # `skip-version-bump` label (re-run the job after labelling).
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'skip-version-bump')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags origin "$BASE_REF"
+          python3 scripts/checks/check_skill_version_bump.py --base "origin/$BASE_REF"
+
+      - name: Run version bump tool unit tests
+        env:
+          PYTHONPATH: .
+        run: python3 -m unittest tests.tooling.test_bump_version -v
+
       - name: Check installer skill parity (install.sh / install.ps1 / crs.js)
         # marketplace.json is the canonical skill list; each installer keeps
         # its own hardcoded copy rather than reading the manifest, so a

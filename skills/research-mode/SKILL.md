@@ -2,6 +2,8 @@
 name: research-mode
 description: "Work mode dispatcher for research workflows. 5 modes: exp (running experiments), daily (reading/notes), explore (deep-research exploration), report (slide generation), publish (academic-pipeline). Commands: /mode exp|daily|explore|report|publish|status|end. Banner labels in English; prompts and log drafts follow the active profile's interface language. Triggers: /mode, switch mode, start experiment, begin research session, mode status, end session."
 metadata:
+  version: "1.1.0"
+  last_updated: "2026-12-05"
   data_access_level: raw
   task_type: open-ended
 ---

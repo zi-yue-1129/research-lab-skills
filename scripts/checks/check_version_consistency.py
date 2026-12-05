@@ -20,6 +20,11 @@ Invariants enforced:
   7. Every version-bearing H2 heading in docs/<name>.md has a matching
      version-bearing H2 (same version) in docs/<name>.zh-TW.md and vice versa.
      Plain headings may differ — only version TAGS must stay in lockstep.
+  8. Every skills/<name>/SKILL.md declares metadata.version and has a row in
+     the Skills Overview table, so no skill ships unversioned (versions are
+     bumped by scripts/tooling/bump_version.py; see CONTRIBUTING.md).
+  9. package.json "version" (when present) and the version badge of every
+     localized README*.md equal the suite version.
 
 Runs from repo root by default; `--path` lets tests point at a fake tree.
 """
@@ -246,9 +251,14 @@ def check(root: Path) -> list[str]:
         errors.extend(_check_plugin_manifests(root, suite_version))
         # Invariant 5: README version badge tracks the suite version.
         errors.extend(_check_readme_badge(root, suite_version))
+        # Invariant 9: package.json + localized README badges.
+        errors.extend(_check_secondary_surfaces(root, suite_version))
         # Invariant 6 call removed: in the merged multi-skill repo, skill
         # components retain their own versions so docs may legitimately cite
         # versions above the suite version. The function is kept for reference.
+
+    # Invariant 8: every skill on disk is versioned and in the table.
+    errors.extend(_check_all_skills_listed(root, claude_md, table_versions, invalid_table_rows))
 
     # Invariant 7: en<->zh-TW version-bearing-heading parity (independent of
     # suite version; pairs each docs/*.md with its docs/*.zh-TW.md sibling).
@@ -307,6 +317,63 @@ def _check_plugin_manifests(root: Path, suite_version: str) -> list[str]:
                             f"not match suite version {suite_version!r}"
                         )
 
+    return errors
+
+
+def _check_all_skills_listed(
+    root: Path,
+    claude_md: Path,
+    table_versions: dict[str, str],
+    invalid_table_rows: list[tuple[str, str]],
+) -> list[str]:
+    """Invariant 8: every skills/<name>/SKILL.md is versioned and listed."""
+    errors: list[str] = []
+    skills = root / "skills"
+    if not skills.is_dir():
+        return errors
+    listed = set(table_versions) | {name for name, _ in invalid_table_rows}
+    for skill_md in sorted(skills.glob("*/SKILL.md")):
+        name = skill_md.parent.name
+        if name not in listed:
+            errors.append(
+                f"{claude_md}: Skills Overview table has no row for {name!r} "
+                f"(add '| `{name}` vX.Y.Z | <purpose> |')"
+            )
+            try:
+                fm = parse_frontmatter(skill_md) or {}
+            except FrontmatterError as exc:
+                errors.append(str(exc))
+                continue
+            if (fm.get("metadata") or {}).get("version") is None:
+                errors.append(
+                    f"{skill_md}: metadata.version is missing (run "
+                    f"scripts/tooling/bump_version.py skill {name} patch)"
+                )
+    return errors
+
+
+def _check_secondary_surfaces(root: Path, suite_version: str) -> list[str]:
+    """Invariant 9: package.json and localized README badges, when present."""
+    errors: list[str] = []
+    package = root / "package.json"
+    if package.is_file():
+        try:
+            v = json.loads(package.read_text(encoding="utf-8")).get("version")
+        except (json.JSONDecodeError, ValueError, AttributeError) as exc:
+            errors.append(f"{package}: invalid JSON ({exc})")
+        else:
+            if v is not None and str(v) != suite_version:
+                errors.append(
+                    f"{package}: version {str(v)!r} does not match suite "
+                    f"version {suite_version!r}"
+                )
+    for readme in sorted(root.glob("README.*.md")):
+        for raw in README_BADGE_RE.findall(readme.read_text(encoding="utf-8")):
+            if raw != suite_version:
+                errors.append(
+                    f"{readme}: version badge v{raw} does not match suite "
+                    f"version {suite_version!r}"
+                )
     return errors
 
 

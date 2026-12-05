@@ -2,8 +2,8 @@
 name: academic-paper-reviewer
 description: "Multi-perspective academic paper review with dynamic reviewer personas. Simulates 5 independent reviewers (EIC + 3 peer reviewers + Devil's Advocate) with field-specific expertise. Supports full review, re-review (verification), quick assessment, methodology focus, Socratic guided, and calibration modes. Triggers on: review paper, peer review, manuscript review, referee report, review my paper, critique paper, simulate review, editorial review, calibrate reviewer, reviewer calibration, measure reviewer accuracy."
 metadata:
-  version: "1.10.0"
-  last_updated: "2026-06-01"
+  version: "1.11.0"
+  last_updated: "2026-12-05"
   status: active
   data_access_level: verified_only
   task_type: open-ended
@@ -411,8 +411,8 @@ Follows the paper's language. Academic terms remain in English. User can overrid
 
 | Item | Content |
 |------|---------|
-| Skill Version | 1.10.0 |
-| Last Updated | 2026-06-01 |
+| Skill Version | 1.11.0 |
+| Last Updated | 2026-12-05 |
 | Maintainer | Cheng-I Wu |
 | Dependent Skills | academic-paper v1.0+ (upstream/downstream integration) |
 | Role | Multi-perspective academic paper review simulator |
