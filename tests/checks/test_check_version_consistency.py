@@ -711,5 +711,53 @@ class TestVersionConsistency(unittest.TestCase):
             self.assertIn("3.4.0", result.stdout)
 
 
+    def test_skill_on_disk_missing_from_table_fails(self) -> None:
+        """Invariant 8: a skill directory not listed in the table fails."""
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_aligned_fixture(root)
+            _write_skill(root, "natural-prose", "1.0.0")
+            result = _run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("no row for 'natural-prose'", result.stdout)
+
+    def test_unlisted_unversioned_skill_reports_missing_version(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_aligned_fixture(root)
+            skill = root / "skills" / "report-slides"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: report-slides\nmetadata:\n  task_type: open-ended\n---\n",
+                encoding="utf-8",
+            )
+            result = _run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("metadata.version is missing", result.stdout)
+
+    def test_package_json_drift_fails(self) -> None:
+        """Invariant 9: package.json tracks the suite version."""
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_aligned_fixture(root)
+            (root / "package.json").write_text('{"version": "3.4.0"}', encoding="utf-8")
+            result = _run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("package.json", result.stdout)
+
+    def test_localized_readme_badge_drift_fails(self) -> None:
+        """Invariant 9: README.<lang>.md badges track the suite version."""
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_aligned_fixture(root)
+            (root / "README.zh-TW.md").write_text(
+                "[![v](https://img.shields.io/badge/version-v3.4.0-blue)](x)\n",
+                encoding="utf-8",
+            )
+            result = _run(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("README.zh-TW.md", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

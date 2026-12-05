@@ -2,6 +2,8 @@
 name: report-slides
 description: Use when creating presentations and research reports, especially diagram-heavy decks with architecture, flowcharts, timelines, charts, conceptual illustrations, or editable PPTX output.
 metadata:
+  version: "1.1.0"
+  last_updated: "2026-12-05"
   data_access_level: raw
   task_type: open-ended
 ---

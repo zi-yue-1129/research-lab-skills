@@ -2,6 +2,8 @@
 name: resource-resolver
 description: Maps logical resource roles (research log, experiment config, results, slides, paper, bibliography) to actual project paths, without assuming any folder naming convention. Use when a skill needs to know where to read or write a project resource, or when the user wants to set up or change where these resources live. Triggers on phrases like "set up my workspace", "where should slides go", "change the research log location", "resolve workspace".
 metadata:
+  version: "1.0.0"
+  last_updated: "2026-12-05"
   data_access_level: raw
   task_type: open-ended
 ---

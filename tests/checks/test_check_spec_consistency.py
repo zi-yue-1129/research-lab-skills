@@ -34,7 +34,26 @@ JA_README_TEMPLATE = """\
 """
 
 
+def _write_suite(root: Path, version: str) -> None:
+    """README badge checks read the suite version from .claude/CLAUDE.md."""
+    (root / ".claude").mkdir(parents=True, exist_ok=True)
+    (root / ".claude" / "CLAUDE.md").write_text(
+        f"- **Suite version**: {version}\n", encoding="utf-8"
+    )
+
+
+def _write_pipeline_skill(root: Path, version: str) -> None:
+    """ARCHITECTURE markers track academic-pipeline's own SKILL.md version."""
+    skill = root / "skills" / "academic-pipeline"
+    skill.mkdir(parents=True, exist_ok=True)
+    (skill / "SKILL.md").write_text(
+        f'---\nname: academic-pipeline\nmetadata:\n  version: "{version}"\n---\n',
+        encoding="utf-8",
+    )
+
+
 def _write_ja_readme(root: Path, version: str) -> None:
+    _write_suite(root, "1.1.0")
     (root / "README.ja-JP.md").write_text(
         JA_README_TEMPLATE.format(ver=version), encoding="utf-8"
     )
@@ -56,6 +75,7 @@ integrity check (Stage 2.5)
 
 
 def _write_zh_cn_readme(root: Path, version: str) -> None:
+    _write_suite(root, "1.1.0")
     (root / "README.zh-CN.md").write_text(
         ZH_CN_README_TEMPLATE.format(ver=version), encoding="utf-8"
     )
@@ -77,6 +97,7 @@ integrity check (Stage 2.5)
 
 
 def _write_zh_tw_readme(root: Path, version: str) -> None:
+    _write_suite(root, "1.1.0")
     (root / "README.zh-TW.md").write_text(
         ZH_TW_README_TEMPLATE.format(ver=version), encoding="utf-8"
     )
@@ -121,6 +142,7 @@ class TestReadmeJaSections(unittest.TestCase):
             ).replace(
                 "releases/tag/v1.1.0", "releases/tag/v0.9.0"
             )
+            _write_suite(root, "1.1.0")
             (root / "README.ja-JP.md").write_text(stale, encoding="utf-8")
 
             csc.check_readme_ja_sections()
@@ -175,6 +197,7 @@ class TestReadmeZhSections(unittest.TestCase):
             ).replace(
                 "releases/tag/v1.1.0", "releases/tag/v0.9.0"
             )
+            _write_suite(root, "1.1.0")
             (root / "README.zh-CN.md").write_text(stale, encoding="utf-8")
 
             csc.check_readme_zh_sections()
@@ -230,6 +253,9 @@ def _write_architecture_fixture(
     (root / ".claude" / "CLAUDE.md").write_text(
         f"# ARS\n\n- **Suite version**: {suite} (per CHANGELOG.md)\n", encoding="utf-8"
     )
+    # The markers now track academic-pipeline's own version; the fixtures keep
+    # calling it `suite` and write the same value into the skill's SKILL.md.
+    _write_pipeline_skill(root, suite)
     (root / "docs").mkdir(parents=True, exist_ok=True)
     (root / "docs" / "ARCHITECTURE.md").write_text(
         ARCHITECTURE_TEMPLATE.format(comp=comp, hist=hist, prose=prose or suite),
@@ -306,6 +332,7 @@ class TestArchitectureComponentVersion(unittest.TestCase):
             (root / ".claude" / "CLAUDE.md").write_text(
                 "- **Suite version**: 3.11.1 (per CHANGELOG.md)\n", encoding="utf-8"
             )
+            _write_pipeline_skill(root, "3.11.1")
             (root / "docs").mkdir(parents=True, exist_ok=True)
             (root / "docs" / "ARCHITECTURE.md").write_text(
                 "# Architecture\n\nNo component markers here.\n", encoding="utf-8"
@@ -347,10 +374,10 @@ class TestArchitectureComponentVersion(unittest.TestCase):
             csc.check_architecture_component_version()
 
             # The error must name the FULL 4-component marker as != the 3-component suite. Asserting
-            # on `!= suite v3.9.4` (not just substring `3.9.4`, which is contained in `3.9.4.2`)
+            # on `!= academic-pipeline v3.9.4` (not just substring `3.9.4`, which is contained in `3.9.4.2`)
             # proves the captured marker was the full `3.9.4.2`, i.e. the truncation was closed.
             self.assertTrue(
-                any("v3.9.4.2" in e and "!= suite v3.9.4 " in e for e in csc.ERRORS),
+                any("v3.9.4.2" in e and "!= academic-pipeline v3.9.4 " in e for e in csc.ERRORS),
                 msg=f"expected 4-vs-3-component drift error in: {csc.ERRORS!r}",
             )
 

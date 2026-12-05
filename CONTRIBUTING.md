@@ -68,6 +68,47 @@ Either shape is accepted under the same maintainer-facing conditions:
 
 ---
 
+## Versioning
+
+Versions are changed only with `scripts/tooling/bump_version.py`, never by
+hand, so every place that states a version moves together. CI enforces it.
+
+**Two kinds of version.**
+
+- Each skill has its own `metadata.version` in `skills/<name>/SKILL.md`,
+  mirrored in the `.claude/CLAUDE.md` Skills Overview table, the skill's
+  `## Version Info` table (where it has one) and `docs/ARCHITECTURE.md`.
+- The **suite version** names a release of the whole repository:
+  `.claude/CLAUDE.md` `**Suite version**`, the newest `## [X.Y.Z]` in
+  `CHANGELOG.md`, `.claude-plugin/*.json`, `package.json`, and the README
+  badges. It moves only when the maintainer asks for a release.
+
+**Every pull request that changes a skill**
+
+1. bumps that skill once, by the largest change in the PR:
+   `python3 scripts/tooling/bump_version.py skill <name> <patch|minor|major>`;
+2. adds a line under `## [Unreleased]` in `CHANGELOG.md`;
+3. passes `python3 scripts/tooling/bump_version.py status` (the same rule
+   `check_skill_version_bump.py` applies in CI).
+
+| Level | When | Examples |
+|-------|------|----------|
+| **major** | A user who changes nothing gets different behavior or loses something they relied on | a default output changes; a mode, command, script flag or skill is renamed or removed; a required input is added |
+| **minor** | Something new, and old usage still works the same | a new mode, rule, script, preset or option; a new check that only reports; content moved to an opt-in profile with the default kept |
+| **patch** | Behavior is the same, only more correct or clearer | a bug fix, wording, docs, path references, tests |
+
+A new skill starts at `1.0.0` and needs a row in the Skills Overview table
+before the tool will version it. A PR that only rewrites paths or typos
+across many skills can carry the `skip-version-bump` label instead.
+
+**Cutting a release (maintainer asks for it).**
+`python3 scripts/tooling/bump_version.py release` picks the level from the
+largest skill bump since the last `v*` tag (a new skill counts as minor, a
+removed one as major), or takes `patch|minor|major` explicitly. It moves
+`[Unreleased]` under `## [X.Y.Z] - DATE` and updates every suite surface.
+When that PR merges, `.github/workflows/release.yml` tags `vX.Y.Z` and
+publishes the GitHub Release with that CHANGELOG section as notes.
+
 ## Governance
 
 ### Maintainer

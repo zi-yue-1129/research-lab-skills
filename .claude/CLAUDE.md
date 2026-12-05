@@ -119,19 +119,45 @@ research-project-init (optional)
                   → Process Summary + AI Self-Reflection Report
 ```
 
-- **Suite version**: 1.1.0
+- **Suite version**: 2.0.0
+
+## Versioning (agents: do this in every PR)
+
+Full rules: `CONTRIBUTING.md`, "Versioning". In short:
+
+- **Changed anything under `skills/<name>/`?** Run
+  `python3 scripts/tooling/bump_version.py skill <name> <patch|minor|major>`
+  once per skill per PR, and add a line under `## [Unreleased]` in
+  `CHANGELOG.md`. major = default behavior changes or something is
+  renamed/removed; minor = new capability, old usage unchanged; patch = fixes,
+  wording, docs, paths.
+- Before opening the PR, `python3 scripts/tooling/bump_version.py status` must
+  report no problem. CI runs the same gate (`check_skill_version_bump.py`).
+- Never edit a version string by hand, and never bump the **Suite version**
+  unless the user asks for a release; then run
+  `python3 scripts/tooling/bump_version.py release` in its own PR. Merging it
+  tags and publishes the GitHub Release automatically.
+- New skill: add its row to the Skills Overview table below, then run the
+  `skill` command (it starts at 1.0.0).
 
 ## Skills Overview
 
 | Skill | Description |
 |-------|-------------|
 | `research-project-init` v1.0.0 | Project scoping (upstream of deep-research) |
-| `deep-research` v2.9.4 | Research engine |
-| `academic-paper` v3.2.0 | Paper writer |
-| `academic-paper-reviewer` v1.10.0 | Peer reviewer |
-| `academic-pipeline` v3.11.1 | Pipeline orchestrator |
+| `deep-research` v2.10.0 | Research engine |
+| `academic-paper` v4.0.0 | Paper writer |
+| `academic-paper-reviewer` v1.11.0 | Peer reviewer |
+| `academic-pipeline` v3.11.2 | Pipeline orchestrator |
 | `natural-prose` v1.0.0 | Audit/revise machine-sounding prose; `en`/`zh` pattern packs; facts gate |
+| `writing-voice` v2.0.0 | Draft or revise in the active profile's voice; calibrate voices from manuscript edits |
+| `report-slides` v1.1.0 | Research progress decks (SVG/PPTX) with the `deck_quality` gate |
 | `lecture-slides` v1.0.0 | Teaching decks (course lectures, tutorials); course styles are named presets, e.g. `zh-classroom` |
+| `research-log` v1.1.0 | Experiment journal: entries, index, milestones, history search |
+| `research-mode` v1.1.0 | `/mode` session dispatcher and end-of-session log drafts |
+| `research-profile` v1.0.0 | Named profiles (`/profile`): voice, language, field, venue, slides |
+| `agent-state` v1.0.0 | Records agent runs, questions, claims and evidence in `.research/` |
+| `resource-resolver` v1.0.0 | Maps resource roles to project paths (`.research/workspace.yaml`) |
 
 ## Handoff Protocol
 

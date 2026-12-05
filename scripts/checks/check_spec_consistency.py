@@ -165,10 +165,16 @@ def check_architecture_component_version() -> None:
     bump and only caught by a manual sweep — #343/#344.)
     """
     rel_path = "docs/ARCHITECTURE.md"
-    version = _suite_version()
-    if version is None:
-        fail(".claude/CLAUDE.md: could not parse '**Suite version**: X.Y.Z' for ARCHITECTURE check")
+    # In the merged repo academic-pipeline keeps its own version, separate from
+    # the suite release, so the markers track the skill's frontmatter version.
+    match = re.search(
+        rf'metadata:\s*[\s\S]*?\n\s+version:\s"({_VERSION})"',
+        read("skills/academic-pipeline/SKILL.md"),
+    )
+    if match is None:
+        fail("skills/academic-pipeline/SKILL.md: could not parse metadata.version for ARCHITECTURE check")
         return
+    version = match.group(1)
     text = read(rel_path)
 
     # 1. Mermaid orchestrator node: `academic-pipeline<br/>orchestrator<br/>vX.Y.Z`.
@@ -180,8 +186,8 @@ def check_architecture_component_version() -> None:
     for found in node_versions:
         if found != version:
             fail(
-                f"{rel_path}: mermaid orchestrator node version v{found} != suite v{version} "
-                f"(invariant-4: current-component marker must equal the suite version)"
+                f"{rel_path}: mermaid orchestrator node version v{found} != academic-pipeline v{version} "
+                f"(invariant-4: current-component marker must equal the academic-pipeline version)"
             )
 
     # 2. Component table + stage rows: ` academic-pipeline vX.Y.Z` (table cell / `(gate)` rows).
@@ -198,8 +204,8 @@ def check_architecture_component_version() -> None:
     for found in row_versions:
         if found != version:
             fail(
-                f"{rel_path}: `academic-pipeline v{found}` component/stage row != suite v{version} "
-                f"(invariant-4: current-component marker must equal the suite version)"
+                f"{rel_path}: `academic-pipeline v{found}` component/stage row != academic-pipeline v{version} "
+                f"(invariant-4: current-component marker must equal the academic-pipeline version)"
             )
 
 
@@ -207,8 +213,8 @@ def check_readme_sections() -> None:
     rel_path = "README.md"
     text = read(rel_path)
 
-    expect_contains(rel_path, "version-v1.1.0-blue")
-    expect_contains(rel_path, "releases/tag/v1.1.0")
+    expect_contains(rel_path, f"version-v{_suite_version()}-blue")
+    expect_contains(rel_path, f"releases/tag/v{_suite_version()}")
 
     if "## Academic Research Skills" not in text:
         fail(f"{rel_path}: missing heading '## Academic Research Skills'")
@@ -230,8 +236,8 @@ def check_readme_ja_sections() -> None:
     rel_path = "README.ja-JP.md"
     text = read(rel_path)
 
-    expect_contains(rel_path, "version-v1.1.0-blue")
-    expect_contains(rel_path, "releases/tag/v1.1.0")
+    expect_contains(rel_path, f"version-v{_suite_version()}-blue")
+    expect_contains(rel_path, f"releases/tag/v{_suite_version()}")
 
     if "## 学術研究スキル（ARS）" not in text:
         fail(f"{rel_path}: missing heading '## 学術研究スキル（ARS）'")
@@ -263,8 +269,8 @@ def check_readme_zh_sections() -> None:
         rel_path = config["rel_path"]
         text = read(rel_path)
 
-        expect_contains(rel_path, "version-v1.1.0-blue")
-        expect_contains(rel_path, "releases/tag/v1.1.0")
+        expect_contains(rel_path, f"version-v{_suite_version()}-blue")
+        expect_contains(rel_path, f"releases/tag/v{_suite_version()}")
 
         if config["ars_heading"] not in text:
             fail(f"{rel_path}: missing heading {config['ars_heading']!r}")
@@ -354,9 +360,7 @@ def main() -> int:
     check_claude_md()
     check_reviewer_version_block()
     check_pipeline_docs()
-    # check_architecture_component_version() skipped: in the merged repo,
-    # academic-pipeline retains its own ARS version (3.11.1) independent of
-    # the suite version (1.0.0), so invariant-4 does not apply here.
+    check_architecture_component_version()
     check_readme_sections()
     check_readme_zh_sections()
     check_readme_ja_sections()
